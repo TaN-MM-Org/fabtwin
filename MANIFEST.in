@@ -2,3 +2,5 @@
 # tutorial tests run them), the changelog and the citation file.
 graft examples
 include CHANGELOG.md CITATION.cff CONTRIBUTING.md
+# the documentation pages (since the README was split into docs/)
+graft docs
