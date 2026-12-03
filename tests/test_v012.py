@@ -428,7 +428,7 @@ def test_jax_solver_refuses_complex_inputs():
 
 # --------------- a drifting monitor: one signal offset per stop ---------------
 
-T4 = np.array([0.075, 0.098, 0.066, 0.118])     # README example 22
+T4 = np.array([0.075, 0.098, 0.066, 0.118])     # docs example 22
 N4 = np.array([2.1, 1.46, 2.1, 1.46])
 
 

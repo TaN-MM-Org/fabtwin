@@ -427,7 +427,7 @@ def test_monitoring_errors_refusals_and_missed_stops():
         ft.monitoring_errors(-0.47, T4, N4, 1e-3)
     with pytest.raises(ValueError, match="quantity"):
         ft.monitoring_errors(0.47, T4, N4, 1e-3, quantity="A")
-    # README example 21 at 0.52 um: layer 3 ends near a turning point and
+    # docs example 21 at 0.52 um: layer 3 ends near a turning point and
     # passes a 4.5 nm error on to layer 2, which then cannot be trusted
     with pytest.raises(ValueError, match=r"layer\(s\) 2 end too close"):
         ft.monitoring_errors(0.52, T4, N4, 1e-3, n_sub=1.52)

@@ -25,7 +25,7 @@ import fabtwin as ft
 from fabtwin import merits, robust
 from fabtwin.merits import model_merit_and_grad, model_spectra
 
-T4 = np.array([0.075, 0.098, 0.066, 0.118])     # README examples 21, 22
+T4 = np.array([0.075, 0.098, 0.066, 0.118])     # docs examples 21, 22
 N4 = np.array([2.1, 1.46, 2.1, 1.46])
 
 
