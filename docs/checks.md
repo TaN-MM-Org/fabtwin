@@ -1,6 +1,6 @@
 # How the results are checked
 
-222 automated tests run on every change, on Python 3.10, 3.11, 3.12,
+227 automated tests run on every change, on Python 3.10, 3.11, 3.12,
 3.13 and 3.14 with the `[test,twin]` extras, and once more on Python
 3.10 with the oldest versions `pyproject.toml` allows (NumPy 1.26.0,
 SciPy 1.11.0, JAX 0.4.30, optax 0.2.0; tmm 0.1.8 for the reference
@@ -459,6 +459,29 @@ faster model scoring and the 0.13.0 fixes**
   conditioned on its index errors equals the twin conditioned on the
   thicknesses alone (1e-12; measured 3e-15), and `reoptimize_remaining`
   runs with it; and `beta_t <= -1` is refused.
+
+**Needle optimization (0.14.0)**
+
+- `needle_function`: each of 9 needle derivatives (every third of 27)
+  equals the derivative of the merit with a thin needle actually
+  inserted (one-sided differences at 0.01 and 0.02 nm of needle thickness,
+  extrapolated to zero) to 1e-6.
+- One wavelength, a material of index sqrt(n_sub) offered: the design
+  is one layer of an odd number of quarter waves (to 1e-5), T = 1 to
+  1e-12, and no needle is inserted.
+- Broadband antireflection on glass (420 to 680 nm, indices 2.35 and
+  1.46): from one 0.4 um low-index layer the needles build a needle-
+  optimal 7-layer coating with a mean reflectance below 0.12 % (the
+  example: 0.109 %), the merit rising at every step; the best single
+  layer leaves more than 2.5 % (2.88 %); `inverse_design` with the same
+  7-layer order and its default budget ends lower (0.885 % with seed
+  0). Done once outside the test suite: the best of 5 seeds of
+  `inverse_design` reached 0.136 %, and the best of 300 L-BFGS-B
+  searches from random thicknesses 0.219 %.
+- The merit and needle derivatives through `model=` (a linear merit at
+  normal incidence) equal the linear path's to 1e-12 and 1e-10; at two
+  angles in unpolarized light the method runs within `max_layers`
+  and beats the single layer.
 
 **Learned twin** (`[twin]` extra): the moment penalty is exactly zero
 for identical batches; short training runs finish with finite losses;

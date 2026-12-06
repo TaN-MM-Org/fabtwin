@@ -3,7 +3,7 @@
 Each example below runs as written, and the output shown is what it
 printed with fabtwin 0.13.0 (Python 3.13, NumPy 2.5, SciPy 1.18, JAX
 0.12 on Linux). Examples 1 to 23 print exactly what they printed with
-0.12.0; examples 24 and 25 are new. Wavelength ranges, stacks, error sizes,
+0.12.0; examples 24 and 25 are new. Example 26 is new in 0.14.0. Wavelength ranges, stacks, error sizes,
 absorption and noise levels are
 illustrative values chosen for the examples, not recommended designs.
 The built-in materials and `PAPER_PROCESS` carry their own
@@ -1312,3 +1312,55 @@ includes the loss in the plate: here one pass through 1 mm keeps
 are smaller, and the same 0.1 % noise in `T` gives thickness errors
 about 1.7 times larger. The tests compare the cut-offs with the independent
 `tmm` package and the simulated stops with root finding on `stack_rt`.
+
+## 26. How many layers? Needle optimization
+
+```python
+import numpy as np
+from fabtwin import DesignBox, inverse_design, needle_design
+
+# Broadband antireflection coating on glass (n = 1.52) for 420-680 nm,
+# from two deposition materials (illustrative, without dispersion):
+# a high index of 2.35 (material 0) and a low index of 1.46 (material 1).
+lam = np.linspace(0.42, 0.68, 53)                 # um
+w = np.full(lam.size, 1.0 / lam.size)             # merit: mean transmittance
+mats = [2.35, 1.46]
+
+one = needle_design(lam, mats, [1], [0.1], w=w, const=0.0, n_sub=1.52)
+r = needle_design(lam, mats, [1], [0.4], w=w, const=0.0, n_sub=1.52, dz=0.005)
+print(f"best single layer: {1e3 * one.t[0]:.1f} nm, mean reflectance "
+      f"{100 * (1 - one.merit):.2f} %")
+print(f"needle design: {r.layers.size} layers, materials {r.layers.tolist()}, "
+      f"mean reflectance {100 * (1 - r.merit):.3f} %, needle optimal: {r.needle_optimal}")
+print("thicknesses (nm):", np.round(1e3 * r.t, 1).tolist())
+
+# the fixed-layer engine with the same 7-layer order, for comparison
+box = DesignBox.thickness_only(7, 0.002, 0.25, np.where(r.layers == 0, 2.35, 1.46))
+_, _, J, _ = inverse_design(lam, np.ones(lam.size), w, 0.0, box, n_sub=1.52, seed=0)
+print(f"inverse_design, same 7 layers: mean reflectance {100 * (1 - J):.3f} %")
+```
+
+```
+best single layer: 90.6 nm, mean reflectance 2.88 %
+needle design: 7 layers, materials [1, 0, 1, 0, 1, 0, 1], mean reflectance 0.109 %, needle optimal: True
+thicknesses (nm): [90.9, 64.7, 7.7, 40.0, 50.4, 7.8, 104.9]
+inverse_design, same 7 layers: mean reflectance 0.885 %
+```
+
+`inverse_design` moves the thicknesses of a stack whose number of
+layers and materials you fix. `needle_design` (new in 0.14.0) also
+chooses them, by the needle method of commercial thin-film programs.
+It refines the thicknesses, then computes for every depth of the stack
+and every other material how fast the merit would rise if a very thin
+layer (a needle) of that material were inserted there, inserts the
+best needle, refines again and removes layers that shrink away. It
+stops when no needle helps. From one thick low-index layer it builds a
+7-layer coating that reflects 0.109 % on average, against 2.88 % for
+the best single layer. The fixed-layer engine, given the same seven
+layers in the same order, ends at 0.885 % with its default budget: the
+needle method arrives at a good arrangement by growing it, where
+random probes in seven dimensions rarely land near one. Starting from
+the best single layer itself (`[0.1]`) gives no needle, because no thin
+layer helps that design; a thicker start, as here, leaves room. The
+design is for perfect fabrication: give the result to `robustify`
+before it is made.

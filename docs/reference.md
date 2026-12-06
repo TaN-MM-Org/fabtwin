@@ -134,6 +134,10 @@ example) gives the inputs, units and conventions.
 - `inverse_design`: random probes then gradient ascent (query budget
   `n_probe + 2 * n_seed * n_iter`); `adam_ascent`: the ascent from
   one start; `random_search`: the equal-budget random baseline.
+- `needle_design` (returns `NeedleResult`; new in 0.14.0): needle
+  optimization, which also chooses the number of layers and their
+  materials from a fixed set; `needle_function`: the derivative of the
+  merit for a needle inserted at each depth (example 26).
 - `robustify`: CVaR (or mean minus `beta` standard deviations)
   ascent through a `GaussianTwin` (or a `TwinEnsemble`) and the exact
   optics; `estimator="sort"` (default, the paper's) or `"ru"`

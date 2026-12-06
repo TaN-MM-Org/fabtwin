@@ -122,6 +122,26 @@
 
 ## Limits
 
+What 0.14.0 adds, and its limits:
+
+- **Needle optimization.** `needle_design` finds the number of layers
+  and their materials for a merit at a fixed set of materials, but
+  like every local method it can end in a local optimum, and the
+  result depends on the starting design: from a single layer that is
+  already at its best (example 26: 90.6 nm) no needle helps, and a
+  thicker start is needed. It stops when no needle raises the merit
+  (`needle_optimal`) or when a needle that looked promising stops
+  helping once the stack is refined and its thin layers are removed
+  (`needle_optimal` is then False). It designs for perfect
+  fabrication; make the result robust with `robustify` afterwards.
+  The materials have fixed real indices (dispersion as one value per
+  wavelength); absorption only as one `kext` for all layers, because
+  per-layer `kext` cannot follow layers that come and go. Each scan
+  costs one gradient per depth and material, so a fine `dz` on a thick
+  stack is slow; the refinement is L-BFGS-B with layer thicknesses in
+  `[0, t_max]`. Gradual evolution and other global steps of commercial
+  programs are not included.
+
 What 0.13.0 adds, and its limits:
 
 - **Index errors in a monitored run.** `monitoring_errors` with
