@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.14.0 (2026-12-06)
+
+Designs that choose their own number of layers. Every earlier result
+is unchanged.
+
+### Added
+
+- `needle_design` (returns `NeedleResult`) and `needle_function`: needle
+  optimization (Tikhonravov, Trubetskov and DeBell, Appl. Opt. 35, 5493
+  (1996)) for stacks of fixed materials, with the linear merit or any
+  `OpticalModel` (angles, polarizations, nonlinear merits, one `kext`).
+  The needle function is computed exactly, as the gradient of the merit
+  with respect to a layer of zero thickness placed at each depth;
+  refinement is L-BFGS-B with the exact gradients; layers that shrink
+  below `t_min` are removed and equal neighbors merged; when the best
+  needle does not help after refinement, the next best are tried
+  (`n_try`). On a broadband antireflection problem (example 26) it
+  builds a 7-layer coating with 0.109 % mean reflectance from one
+  layer; `inverse_design` with the same layers ends at 0.885 % with
+  its default budget.
+- Example 26; 5 new tests (227 in all).
+
 ## 0.13.1 (2026-12-03)
 
 Documentation only: no code, results or printed output changed.

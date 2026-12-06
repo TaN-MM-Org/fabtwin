@@ -20,7 +20,8 @@ It answers questions such as:
 
 - What does this layer stack transmit and reflect, at each wavelength?
 - Which layer thicknesses and indices give the best filter, if
-  fabrication were perfect?
+  fabrication were perfect, and how many layers of which materials
+  should it have?
 - Given logs of past runs (the recipe sent to the machine and what came
   out), what does a statistical model of the machine's errors look
   like, and how well does it match runs it has not seen?
